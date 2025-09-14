@@ -67,32 +67,40 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    users: User;
     events: Event;
     media: Media;
-    brands: Brand;
-    catalogs: Catalog;
+    catalog: Catalog;
     messages: Message;
     partners: Partner;
     services: Service;
     team: Team;
     testimonials: Testimonial;
-    users: User;
+    AboutSection: AboutSection;
+    progress: Progress;
+    founder: Founder;
+    BrandsSection: BrandsSection;
+    notifications: Notification;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
+    users: UsersSelect<false> | UsersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    brands: BrandsSelect<false> | BrandsSelect<true>;
-    catalogs: CatalogsSelect<false> | CatalogsSelect<true>;
+    catalog: CatalogSelect<false> | CatalogSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
+    AboutSection: AboutSectionSelect<false> | AboutSectionSelect<true>;
+    progress: ProgressSelect<false> | ProgressSelect<true>;
+    founder: FounderSelect<false> | FounderSelect<true>;
+    BrandsSection: BrandsSectionSelect<false> | BrandsSectionSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -131,13 +139,91 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: string;
+  role: 'admin' | 'user';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: string;
-  event_name: string;
-  description?: string | null;
-  image?: (string | null) | Media;
+  /**
+   * The main title of the event
+   */
+  title: string;
+  /**
+   * URL-friendly version of the title
+   */
+  slug: string;
+  /**
+   * Short description of the event
+   */
+  description: string;
+  /**
+   * Detailed content about the event
+   */
+  content?: string | null;
+  /**
+   * Event start date and time
+   */
+  date: string;
+  /**
+   * Event end date and time
+   */
+  endDate?: string | null;
+  /**
+   * Physical location or "Online Webinar"
+   */
+  location: string;
+  /**
+   * External registration URL
+   */
+  registrationLink?: string | null;
+  category: 'conference' | 'workshop' | 'exhibition' | 'webinar' | 'forum';
+  status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+  /**
+   * Main event image
+   */
+  image: string | Media;
+  /**
+   * List of speakers for this event
+   */
+  speakers?:
+    | {
+        name: string;
+        /**
+         * Speaker's title or position
+         */
+        role: string;
+        /**
+         * Speaker profile image
+         */
+        image?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  event_name?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -162,25 +248,60 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "brands".
- */
-export interface Brand {
-  id: string;
-  name: string;
-  logo?: (string | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "catalogs".
+ * via the `definition` "catalog".
  */
 export interface Catalog {
   id: string;
-  name: string;
-  description?: string | null;
-  image?: (string | null) | Media;
-  uploadDate?: string | null;
+  /**
+   * The main title of the catalog item
+   */
+  Title: string;
+  /**
+   * URL-friendly version (auto-generated if left empty)
+   */
+  Slug: string;
+  /**
+   * Optional quote to display under the title
+   */
+  'Team quote'?: string | null;
+  /**
+   * The primary image for this catalog item
+   */
+  Image: string | Media;
+  /**
+   * Add as many images as needed for the gallery
+   */
+  imageGallery?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Details section that appears after the image grid
+   */
+  'Content 2'?: {
+    /**
+     * Main heading for this section (default: Details)
+     */
+    heading?: string | null;
+    /**
+     * Add multiple subsections with subheading and content
+     */
+    subsections?:
+      | {
+          /**
+           * Subheading for this detail
+           */
+          subheading: string;
+          /**
+           * Content for this subsection
+           */
+          content: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -248,27 +369,155 @@ export interface Testimonial {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "AboutSection".
  */
-export interface User {
+export interface AboutSection {
   id: string;
+  /**
+   * The main heading or first line of the about section.
+   */
+  description1: string;
+  /**
+   * The main paragraph that follows the content title.
+   */
+  description2: string;
+  image: string | Media;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "progress".
+ */
+export interface Progress {
+  id: string;
+  /**
+   * This field cannot be edited
+   */
+  title: string;
+  /**
+   * Design projects completed (number only)
+   */
+  design_projects_completed: number;
+  /**
+   * Client satisfaction rate % (0-100)
+   */
+  client_satisfaction_rate: number;
+  /**
+   * Years of experience (number only)
+   */
+  years_of_experience: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "founder".
+ */
+export interface Founder {
+  id: string;
+  /**
+   * Founder's name
+   */
+  name: string;
+  /**
+   * Brief description about the founder
+   */
+  description: string;
+  /**
+   * Founder's photo
+   */
+  image: string | Media;
+  /**
+   * List of skills (optional)
+   */
+  skills?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
+        skill?: string | null;
+        id?: string | null;
       }[]
     | null;
-  password?: string | null;
+  /**
+   * Work experience entries (optional)
+   */
+  experience?:
+    | {
+        role?: string | null;
+        company?: string | null;
+        /**
+         * Time period (e.g., "2020-22" or "Currently") - optional
+         */
+        time?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsSection".
+ */
+export interface BrandsSection {
+  id: string;
+  /**
+   * The main title of the brand
+   */
+  Title: string;
+  /**
+   * URL-friendly version of the title (auto-generated if left empty)
+   */
+  Slug: string;
+  /**
+   * Upload a transparent logo (PNG or SVG recommended) that appears at the top of the brand page
+   */
+  Logo?: (string | null) | Media;
+  /**
+   * The main image that appears on the brand card and detail page
+   */
+  'Main Image': string | Media;
+  /**
+   * The main content/description of the brand
+   */
+  Content: string;
+  /**
+   * Add content sections with title, description and image
+   */
+  contentSections?:
+    | {
+        /**
+         * Title for this section (e.g., "Living Room", "Kitchen", "Master Bedroom")
+         */
+        title: string;
+        /**
+         * Description for this section
+         */
+        description: string;
+        /**
+         * Image for this section
+         */
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Messages received from the contact form
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  message: string;
+  status?: ('unread' | 'read' | 'responded') | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -278,6 +527,10 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
         relationTo: 'events';
         value: string | Event;
       } | null)
@@ -286,11 +539,7 @@ export interface PayloadLockedDocument {
         value: string | Media;
       } | null)
     | ({
-        relationTo: 'brands';
-        value: string | Brand;
-      } | null)
-    | ({
-        relationTo: 'catalogs';
+        relationTo: 'catalog';
         value: string | Catalog;
       } | null)
     | ({
@@ -314,8 +563,24 @@ export interface PayloadLockedDocument {
         value: string | Testimonial;
       } | null)
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'AboutSection';
+        value: string | AboutSection;
+      } | null)
+    | ({
+        relationTo: 'progress';
+        value: string | Progress;
+      } | null)
+    | ({
+        relationTo: 'founder';
+        value: string | Founder;
+      } | null)
+    | ({
+        relationTo: 'BrandsSection';
+        value: string | BrandsSection;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: string | Notification;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -361,12 +626,52 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events_select".
  */
 export interface EventsSelect<T extends boolean = true> {
-  event_name?: T;
+  title?: T;
+  slug?: T;
   description?: T;
+  content?: T;
+  date?: T;
+  endDate?: T;
+  location?: T;
+  registrationLink?: T;
+  category?: T;
+  status?: T;
   image?: T;
+  speakers?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        image?: T;
+        id?: T;
+      };
+  event_name?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -390,23 +695,31 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "brands_select".
+ * via the `definition` "catalog_select".
  */
-export interface BrandsSelect<T extends boolean = true> {
-  name?: T;
-  logo?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "catalogs_select".
- */
-export interface CatalogsSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  image?: T;
-  uploadDate?: T;
+export interface CatalogSelect<T extends boolean = true> {
+  Title?: T;
+  Slug?: T;
+  'Team quote'?: T;
+  Image?: T;
+  imageGallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  'Content 2'?:
+    | T
+    | {
+        heading?: T;
+        subsections?:
+          | T
+          | {
+              subheading?: T;
+              content?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -469,25 +782,85 @@ export interface TestimonialsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "AboutSection_select".
  */
-export interface UsersSelect<T extends boolean = true> {
+export interface AboutSectionSelect<T extends boolean = true> {
+  description1?: T;
+  description2?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "progress_select".
+ */
+export interface ProgressSelect<T extends boolean = true> {
+  title?: T;
+  design_projects_completed?: T;
+  client_satisfaction_rate?: T;
+  years_of_experience?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "founder_select".
+ */
+export interface FounderSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  image?: T;
+  skills?:
     | T
     | {
+        skill?: T;
         id?: T;
-        createdAt?: T;
-        expiresAt?: T;
       };
+  experience?:
+    | T
+    | {
+        role?: T;
+        company?: T;
+        time?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsSection_select".
+ */
+export interface BrandsSectionSelect<T extends boolean = true> {
+  Title?: T;
+  Slug?: T;
+  Logo?: T;
+  'Main Image'?: T;
+  Content?: T;
+  contentSections?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
